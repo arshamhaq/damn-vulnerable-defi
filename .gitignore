@@ -19,8 +19,8 @@ docs/
 .env
 
 # Challenge workspace
-# Keep only Naive Receiver (original, remediation, tests, and write-up) in this
-# solution repository. Shared contracts directly under src/ remain tracked.
+# Keep only documented challenge solutions, remediations, and tests in this
+# repository. Shared contracts directly under src/ remain tracked.
 /src/*/
 !/src/naive-receiver/
 !/src/naive-receiver/**
@@ -30,9 +30,15 @@ docs/
 !/src/truster/**
 !/src/truster - fixed/
 !/src/truster - fixed/**
+!/src/side-entrance/
+!/src/side-entrance/**
+!/src/side-entrance - fixed/
+!/src/side-entrance - fixed/**
 
 /test/*/
 !/test/naive-receiver/
 !/test/naive-receiver/**
 !/test/truster/
 !/test/truster/**
+!/test/side-entrance/
+!/test/side-entrance/**

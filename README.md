@@ -4,7 +4,7 @@
 
 A focused collection of my solutions to [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/), implemented and tested with Foundry. Each solved challenge includes the exploit, a security analysis, a hardened implementation, and regression tests that demonstrate both the vulnerable behavior and the remediation.
 
-This repository currently publishes the **Naive Receiver** and **Truster** challenges. Additional challenges will be added as they are completed and documented to the same standard.
+This repository currently publishes the **Naive Receiver**, **Truster**, and **Side Entrance** challenges. Additional challenges will be added as they are completed and documented to the same standard.
 
 > [!IMPORTANT]
 > This repository is for security education. Run the code only in local or otherwise authorized environments.
@@ -14,15 +14,18 @@ This repository currently publishes the **Naive Receiver** and **Truster** chall
 <pre>
 solutions/
 ├── naive-receiver/
-    └── <a href="solutions/naive-receiver/README.md">README.md — Full audit and solution</a>
-└── truster/
-    └── <a href="solutions/truster/README.md">README.md — Full audit and solution</a>
+│   └── <a href="solutions/naive-receiver/README.md">README.md — Full audit and solution</a>
+├── truster/
+│   └── <a href="solutions/truster/README.md">README.md — Full audit and solution</a>
+└── side-entrance/
+    └── <a href="solutions/side-entrance/README.md">README.md — Full audit and solution</a>
 </pre>
 
 | Challenge | Vulnerability class | Full write-up |
 | --- | --- | --- |
 | Naive Receiver | Flash-loan griefing; ERC-2771 context spoofing | [Open full audit →](solutions/naive-receiver/README.md) |
 | Truster | Arbitrary external call with lender authority | [Open full audit →](solutions/truster/README.md) |
+| Side Entrance | Flash-loan repayment credited as a deposit | [Open full audit →](solutions/side-entrance/README.md) |
 
 ### Naive Receiver
 
@@ -36,6 +39,12 @@ The pool's flash-loan API accepts both an arbitrary call target and arbitrary ca
 
 My solution deploys a helper contract whose constructor triggers the forged approval and immediately calls `transferFrom` to move the full balance to recovery in one transaction. The fixed implementation replaces caller-selected targets with the typed ERC-3156 `onFlashLoan` callback: user data remains available to the borrower, but the pool never executes it. See the [complete exploit and audit](solutions/truster/README.md).
 
+### Side Entrance
+
+The pool accepts repayment by observing only that its ETH balance was restored after a flash loan. Because its public `deposit()` function also restores ETH while crediting the caller's withdrawable balance, a borrower can deposit the borrowed ETH during its callback. The loan passes its balance check, but the borrower now holds an internal claim over the full pool balance.
+
+My solution uses the flash-loan callback to deposit the loan back to the pool, then withdraws the newly created credit and forwards the ETH to recovery. The hardened pool separates repayments from deposits: an active borrower repays through a dedicated `repay()` path that never updates withdrawable balances, while normal deposits are rejected during an active loan. See the [complete exploit and audit](solutions/side-entrance/README.md).
+
 ## Repository layout
 
 ```text
@@ -44,18 +53,25 @@ My solution deploys a helper contract whose constructor triggers the forged appr
 │   ├── naive-receiver/           # Original vulnerable contracts
 │   ├── naive-receiver - fixed/   # Hardened implementation
 │   ├── truster/                  # Original vulnerable contract
-│   └── truster - fixed/          # Hardened implementation
+│   ├── truster - fixed/          # Hardened implementation
+│   ├── side-entrance/            # Original vulnerable contract
+│   └── side-entrance - fixed/    # Hardened implementation
 ├── test/
 │   ├── naive-receiver/
-│       ├── NaiveReceiver.t.sol          # Exploit solution
-│       └── NaiveRecieverFixed.t.sol     # Remediation regression suite
-│   └── truster/
-│       ├── Truster.t.sol                # Exploit solution
-│       └── TrusterFixed.t.sol           # Remediation regression suite
+│   │   ├── NaiveReceiver.t.sol          # Exploit solution
+│   │   └── NaiveRecieverFixed.t.sol     # Remediation regression suite
+│   ├── truster/
+│   │   ├── Truster.t.sol                # Exploit solution
+│   │   └── TrusterFixed.t.sol           # Remediation regression suite
+│   └── side-entrance/
+│       ├── SideEntrance.t.sol           # Exploit solution
+│       └── SideEntranceFixed.t.sol      # Remediation regression suite
 ├── solutions/
 │   ├── naive-receiver/
-│       └── README.md             # Full security audit and solution
-│   └── truster/
+│   │   └── README.md             # Full security audit and solution
+│   ├── truster/
+│   │   └── README.md             # Full security audit and solution
+│   └── side-entrance/
 │       └── README.md             # Full security audit and solution
 ├── .github/workflows/ci.yml       # Formatting, build, and test automation
 ├── foundry.toml
@@ -129,6 +145,18 @@ Run the hardened Truster regression suite:
 
 ```bash
 forge test --match-path 'test/truster/TrusterFixed.t.sol' -vv
+```
+
+Run the original Side Entrance exploit:
+
+```bash
+forge test --match-path 'test/side-entrance/SideEntrance.t.sol' -vv
+```
+
+Run the hardened Side Entrance regression suite:
+
+```bash
+forge test --match-path 'test/side-entrance/SideEntranceFixed.t.sol' -vv
 ```
 
 For a full execution trace, increase verbosity to `-vvvv`.
