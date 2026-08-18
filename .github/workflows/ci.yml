@@ -46,9 +46,14 @@ jobs:
           src/naive-receiver/*.sol
           'src/naive-receiver - fixed/'*.sol
           test/naive-receiver/*.sol
+          src/truster/*.sol
+          'src/truster - fixed/'*.sol
+          test/truster/*.sol
 
       - name: Build contracts
         run: forge build --sizes
 
       - name: Run tests
-        run: forge test --match-path 'test/naive-receiver/*.t.sol' -vvv
+        run: |
+          forge test --match-path 'test/naive-receiver/*.t.sol' -vvv
+          forge test --match-path 'test/truster/*.t.sol' -vvv

@@ -26,7 +26,13 @@ docs/
 !/src/naive-receiver/**
 !/src/naive-receiver - fixed/
 !/src/naive-receiver - fixed/**
+!/src/truster/
+!/src/truster/**
+!/src/truster - fixed/
+!/src/truster - fixed/**
 
 /test/*/
 !/test/naive-receiver/
 !/test/naive-receiver/**
+!/test/truster/
+!/test/truster/**

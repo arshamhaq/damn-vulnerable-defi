@@ -4,7 +4,7 @@
 
 A focused collection of my solutions to [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/), implemented and tested with Foundry. Each solved challenge includes the exploit, a security analysis, a hardened implementation, and regression tests that demonstrate both the vulnerable behavior and the remediation.
 
-This repository currently publishes only the **Naive Receiver** challenge. Additional challenges will be added as they are completed and documented to the same standard.
+This repository currently publishes the **Naive Receiver** and **Truster** challenges. Additional challenges will be added as they are completed and documented to the same standard.
 
 > [!IMPORTANT]
 > This repository is for security education. Run the code only in local or otherwise authorized environments.
@@ -13,13 +13,16 @@ This repository currently publishes only the **Naive Receiver** challenge. Addit
 
 <pre>
 solutions/
-└── naive-receiver/
+├── naive-receiver/
     └── <a href="solutions/naive-receiver/README.md">README.md — Full audit and solution</a>
+└── truster/
+    └── <a href="solutions/truster/README.md">README.md — Full audit and solution</a>
 </pre>
 
 | Challenge | Vulnerability class | Full write-up |
 | --- | --- | --- |
 | Naive Receiver | Flash-loan griefing; ERC-2771 context spoofing | [Open full audit →](solutions/naive-receiver/README.md) |
+| Truster | Arbitrary external call with lender authority | [Open full audit →](solutions/truster/README.md) |
 
 ### Naive Receiver
 
@@ -27,19 +30,32 @@ The receiver accepts any flash loan callback made by its configured pool but doe
 
 The second issue appears where ERC-2771-style forwarding meets a self-`delegatecall` multicall. Inner calls retain the trusted forwarder as `msg.sender`, while their final 20 calldata bytes remain attacker-controlled. My solution batches ten zero-value loans, appends the fee receiver's address to a forged `withdraw` subcall, and submits the batch through one correctly signed forwarder request. The pool consequently treats the forged address as the authenticated sender and transfers all 1,010 WETH to recovery. The remediation validates loan initiation inside the receiver and propagates the authenticated outer context through every inner multicall. See the [complete exploit and audit](solutions/naive-receiver/README.md).
 
+### Truster
+
+The pool's flash-loan API accepts both an arbitrary call target and arbitrary calldata, then executes that call with the pool as `msg.sender`. This makes the pool an unprotected arbitrary-call executor. The attacker requests a zero-value loan and directs the pool to call the DVT token's `approve` function, granting the attacker contract permission to spend all 1,000,000 DVT held by the pool.
+
+My solution deploys a helper contract whose constructor triggers the forged approval and immediately calls `transferFrom` to move the full balance to recovery in one transaction. The fixed implementation replaces caller-selected targets with the typed ERC-3156 `onFlashLoan` callback: user data remains available to the borrower, but the pool never executes it. See the [complete exploit and audit](solutions/truster/README.md).
+
 ## Repository layout
 
 ```text
 .
 ├── src/
-│   ├── naive-receiver/          # Original vulnerable contracts
-│   └── naive-receiver - fixed/  # Hardened implementation
+│   ├── naive-receiver/           # Original vulnerable contracts
+│   ├── naive-receiver - fixed/   # Hardened implementation
+│   ├── truster/                  # Original vulnerable contract
+│   └── truster - fixed/          # Hardened implementation
 ├── test/
-│   └── naive-receiver/
+│   ├── naive-receiver/
 │       ├── NaiveReceiver.t.sol          # Exploit solution
 │       └── NaiveRecieverFixed.t.sol     # Remediation regression suite
+│   └── truster/
+│       ├── Truster.t.sol                # Exploit solution
+│       └── TrusterFixed.t.sol           # Remediation regression suite
 ├── solutions/
-│   └── naive-receiver/
+│   ├── naive-receiver/
+│       └── README.md             # Full security audit and solution
+│   └── truster/
 │       └── README.md             # Full security audit and solution
 ├── .github/workflows/ci.yml       # Formatting, build, and test automation
 ├── foundry.toml
@@ -101,6 +117,18 @@ Run both suites together:
 
 ```bash
 forge test --match-path 'test/naive-receiver/*.t.sol'
+```
+
+Run the original Truster exploit:
+
+```bash
+forge test --match-path 'test/truster/Truster.t.sol' -vv
+```
+
+Run the hardened Truster regression suite:
+
+```bash
+forge test --match-path 'test/truster/TrusterFixed.t.sol' -vv
 ```
 
 For a full execution trace, increase verbosity to `-vvvv`.
