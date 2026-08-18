@@ -1,0 +1,123 @@
+# Damn Vulnerable DeFi — Security Research & Solutions
+
+[![Foundry CI](https://github.com/arshamhaq/damn-vulnerable-defi/actions/workflows/ci.yml/badge.svg)](https://github.com/arshamhaq/damn-vulnerable-defi/actions/workflows/ci.yml)
+
+A focused collection of my solutions to [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/), implemented and tested with Foundry. Each solved challenge includes the exploit, a security analysis, a hardened implementation, and regression tests that demonstrate both the vulnerable behavior and the remediation.
+
+This repository currently publishes only the **Naive Receiver** challenge. Additional challenges will be added as they are completed and documented to the same standard.
+
+> [!IMPORTANT]
+> This repository is for security education. Run the code only in local or otherwise authorized environments.
+
+## Challenge index
+
+<pre>
+solutions/
+└── naive-receiver/
+    └── <a href="solutions/naive-receiver/README.md">README.md — Full audit and solution</a>
+</pre>
+
+| Challenge | Vulnerability class | Full write-up |
+| --- | --- | --- |
+| Naive Receiver | Flash-loan griefing; ERC-2771 context spoofing | [Open full audit →](solutions/naive-receiver/README.md) |
+
+### Naive Receiver
+
+The receiver accepts any flash loan callback made by its configured pool but does not validate who initiated the loan. Because the pool charges a fixed 1 WETH fee—even for a zero-amount loan—an attacker can initiate ten loans on behalf of the receiver and consume its entire 10 WETH balance. Each fee is credited to the pool's fee receiver, increasing that account's withdrawable deposit from 1,000 WETH to 1,010 WETH.
+
+The second issue appears where ERC-2771-style forwarding meets a self-`delegatecall` multicall. Inner calls retain the trusted forwarder as `msg.sender`, while their final 20 calldata bytes remain attacker-controlled. My solution batches ten zero-value loans, appends the fee receiver's address to a forged `withdraw` subcall, and submits the batch through one correctly signed forwarder request. The pool consequently treats the forged address as the authenticated sender and transfers all 1,010 WETH to recovery. The remediation validates loan initiation inside the receiver and propagates the authenticated outer context through every inner multicall. See the [complete exploit and audit](solutions/naive-receiver/README.md).
+
+## Repository layout
+
+```text
+.
+├── src/
+│   ├── naive-receiver/          # Original vulnerable contracts
+│   └── naive-receiver - fixed/  # Hardened implementation
+├── test/
+│   └── naive-receiver/
+│       ├── NaiveReceiver.t.sol          # Exploit solution
+│       └── NaiveRecieverFixed.t.sol     # Remediation regression suite
+├── solutions/
+│   └── naive-receiver/
+│       └── README.md             # Full security audit and solution
+├── .github/workflows/ci.yml       # Formatting, build, and test automation
+├── foundry.toml
+└── remappings.txt
+```
+
+## Installation
+
+### Prerequisites
+
+- [Git](https://git-scm.com/)
+- [Foundry](https://getfoundry.sh/getting-started/installation) (`forge`, `cast`, `anvil`, and `chisel`)
+
+Install Foundry using its official installer if it is not already available:
+
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
+```
+
+Clone the repository:
+
+```bash
+git clone https://github.com/arshamhaq/damn-vulnerable-defi.git
+cd damn-vulnerable-defi
+```
+
+Install the pinned dependencies without modifying Git metadata:
+
+```bash
+forge install --no-git \
+  foundry-rs/forge-std@3b20d60d14b343ee4f908cb8079495c07f5e8981 \
+  OpenZeppelin/openzeppelin-contracts@acd4ff74de833399287ed6b31b4debf6b2b35527 \
+  Vectorized/solady@77b41d04aa0aa80d6c455d8c9a379ae067ab4c98 \
+  transmissions11/solmate@97bdb2003b70382996a79a406813f76417b1cf90
+```
+
+Build the project:
+
+```bash
+forge build
+```
+
+## Running the tests
+
+Run the original Naive Receiver exploit:
+
+```bash
+forge test --match-path 'test/naive-receiver/NaiveReceiver.t.sol' -vv
+```
+
+Run the hardened implementation's regression suite:
+
+```bash
+forge test --match-path 'test/naive-receiver/NaiveRecieverFixed.t.sol' -vv
+```
+
+Run both suites together:
+
+```bash
+forge test --match-path 'test/naive-receiver/*.t.sol'
+```
+
+For a full execution trace, increase verbosity to `-vvvv`.
+
+## Documentation standard
+
+Every published challenge includes:
+
+- A concise vulnerability and solution summary in this README.
+- A dedicated audit with scope, severity, root cause, exploit path, impact, and remediation.
+- A complete Foundry proof of concept.
+- A fixed implementation with focused regression tests where remediation is in scope.
+
+## Acknowledgements
+
+The challenge design and original vulnerable contracts are from [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/). This repository contains my independent exploit analysis, solution code, remediation work, and documentation.
+
+## License
+
+This project retains the upstream [MIT License](LICENSE).

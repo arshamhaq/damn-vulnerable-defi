@@ -2,6 +2,9 @@
 cache/
 out/
 
+# Challenge-specific build fixtures not used by Naive Receiver
+/builds/
+
 # Ignores development broadcast logs
 !/broadcast
 /broadcast/*/31337/
@@ -14,3 +17,16 @@ docs/
 
 # Dotenv file
 .env
+
+# Challenge workspace
+# Keep only Naive Receiver (original, remediation, tests, and write-up) in this
+# solution repository. Shared contracts directly under src/ remain tracked.
+/src/*/
+!/src/naive-receiver/
+!/src/naive-receiver/**
+!/src/naive-receiver - fixed/
+!/src/naive-receiver - fixed/**
+
+/test/*/
+!/test/naive-receiver/
+!/test/naive-receiver/**

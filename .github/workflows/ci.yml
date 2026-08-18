@@ -1,0 +1,54 @@
+name: Foundry CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  FOUNDRY_PROFILE: default
+
+jobs:
+  check:
+    name: Format, build, and test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Install project dependencies
+        run: >-
+          forge install --no-git
+          foundry-rs/forge-std@3b20d60d14b343ee4f908cb8079495c07f5e8981
+          OpenZeppelin/openzeppelin-contracts@acd4ff74de833399287ed6b31b4debf6b2b35527
+          Vectorized/solady@77b41d04aa0aa80d6c455d8c9a379ae067ab4c98
+          transmissions11/solmate@97bdb2003b70382996a79a406813f76417b1cf90
+
+      - name: Check formatting
+        run: >-
+          forge fmt --check
+          src/*.sol
+          src/naive-receiver/*.sol
+          'src/naive-receiver - fixed/'*.sol
+          test/naive-receiver/*.sol
+
+      - name: Build contracts
+        run: forge build --sizes
+
+      - name: Run tests
+        run: forge test --match-path 'test/naive-receiver/*.t.sol' -vvv
