@@ -2,9 +2,9 @@
 
 [![Foundry CI](https://github.com/arshamhaq/damn-vulnerable-defi/actions/workflows/ci.yml/badge.svg)](https://github.com/arshamhaq/damn-vulnerable-defi/actions/workflows/ci.yml)
 
-A focused collection of my solutions to [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/), implemented and tested with Foundry. Each solved challenge includes the exploit, a security analysis, a hardened implementation, and regression tests that demonstrate both the vulnerable behavior and the remediation.
+A focused collection of my solutions to [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/), implemented and tested with Foundry. Each solved challenge includes the exploit, a security analysis (full audit), a hardened implementation, and regression tests that demonstrate both the vulnerable behavior and the remediation.
 
-This repository currently publishes the **Naive Receiver**, **Truster**, and **Side Entrance** challenges. Additional challenges will be added as they are completed and documented to the same standard.
+This repository currently publishes the **Naive Receiver**, **Truster**, **Side Entrance**, and **Puppet** challenges. Additional challenges will be added as they are completed and documented to the same standard.
 
 > [!IMPORTANT]
 > This repository is for security education. Run the code only in local or otherwise authorized environments.
@@ -17,8 +17,10 @@ solutions/
 │   └── <a href="solutions/naive-receiver/README.md">README.md — Full audit and solution</a>
 ├── truster/
 │   └── <a href="solutions/truster/README.md">README.md — Full audit and solution</a>
-└── side-entrance/
-    └── <a href="solutions/side-entrance/README.md">README.md — Full audit and solution</a>
+├── side-entrance/
+│   └── <a href="solutions/side-entrance/README.md">README.md — Full audit and solution</a>
+└── puppet/
+    └── <a href="solutions/puppet/README.md">README.md — Full audit and solution</a>
 </pre>
 
 | Challenge | Vulnerability class | Full write-up |
@@ -26,6 +28,7 @@ solutions/
 | Naive Receiver | Flash-loan griefing; ERC-2771 context spoofing | [Open full audit →](solutions/naive-receiver/README.md) |
 | Truster | Arbitrary external call with lender authority | [Open full audit →](solutions/truster/README.md) |
 | Side Entrance | Flash-loan repayment credited as a deposit | [Open full audit →](solutions/side-entrance/README.md) |
+| Puppet | AMM spot-price oracle manipulation | [Open full audit →](solutions/puppet/README.md) |
 
 ### Naive Receiver
 
@@ -45,6 +48,12 @@ The pool accepts repayment by observing only that its ETH balance was restored a
 
 My solution uses the flash-loan callback to deposit the loan back to the pool, then withdraws the newly created credit and forwards the ETH to recovery. The hardened pool separates repayments from deposits: an active borrower repays through a dedicated `repay()` path that never updates withdrawable balances, while normal deposits are rejected during an active loan. See the [complete exploit and audit](solutions/side-entrance/README.md).
 
+### Puppet
+
+The Puppet lender prices DVT collateral from the immediate reserve ratio of a thin Uniswap V1 market. The attacker sells 1,000 DVT into the pool first, pushing down its DVT/ETH spot price and making the 100,000 DVT lending-pool balance appear cheap enough to borrow with the attacker's ETH. This is an oracle failure: an AMM's current, directly tradable price is not safe collateral input.
+
+The one-transaction requirement makes the approval detail important. The attack contract needs authority to move the player's DVT before the price manipulation, but an ordinary `approve` would be a separate transaction. My solution uses an off-chain EIP-2612 permit signature, then consumes it in the attacker constructor before the swap and borrow. The hardened pool instead relies on a trusted, freshness-checked price-oracle interface, so manipulating a spot market cannot change its collateral requirement. See the [complete exploit and audit](solutions/puppet/README.md).
+
 ## Repository layout
 
 ```text
@@ -55,7 +64,9 @@ My solution uses the flash-loan callback to deposit the loan back to the pool, t
 │   ├── truster/                  # Original vulnerable contract
 │   ├── truster - fixed/          # Hardened implementation
 │   ├── side-entrance/            # Original vulnerable contract
-│   └── side-entrance - fixed/    # Hardened implementation
+│   ├── side-entrance - fixed/    # Hardened implementation
+│   ├── puppet/                   # Original vulnerable contracts and interfaces
+│   └── puppet - fixed/           # Hardened implementation and oracle interface
 ├── test/
 │   ├── naive-receiver/
 │   │   ├── NaiveReceiver.t.sol          # Exploit solution
@@ -63,15 +74,20 @@ My solution uses the flash-loan callback to deposit the loan back to the pool, t
 │   ├── truster/
 │   │   ├── Truster.t.sol                # Exploit solution
 │   │   └── TrusterFixed.t.sol           # Remediation regression suite
-│   └── side-entrance/
+│   ├── side-entrance/
 │       ├── SideEntrance.t.sol           # Exploit solution
 │       └── SideEntranceFixed.t.sol      # Remediation regression suite
+│   └── puppet/
+│       ├── Puppet.t.sol                  # One-transaction exploit solution
+│       └── PuppetFixed.t.sol             # Remediation regression suite
 ├── solutions/
 │   ├── naive-receiver/
 │   │   └── README.md             # Full security audit and solution
 │   ├── truster/
 │   │   └── README.md             # Full security audit and solution
-│   └── side-entrance/
+│   ├── side-entrance/
+│       └── README.md             # Full security audit and solution
+│   └── puppet/
 │       └── README.md             # Full security audit and solution
 ├── .github/workflows/ci.yml       # Formatting, build, and test automation
 ├── foundry.toml
@@ -157,6 +173,18 @@ Run the hardened Side Entrance regression suite:
 
 ```bash
 forge test --match-path 'test/side-entrance/SideEntranceFixed.t.sol' -vv
+```
+
+Run the original Puppet exploit:
+
+```bash
+forge test --match-path 'test/puppet/Puppet.t.sol' -vv
+```
+
+Run the hardened Puppet regression suite:
+
+```bash
+forge test --match-path 'test/puppet/PuppetFixed.t.sol' -vv
 ```
 
 For a full execution trace, increase verbosity to `-vvvv`.

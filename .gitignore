@@ -34,6 +34,10 @@ docs/
 !/src/side-entrance/**
 !/src/side-entrance - fixed/
 !/src/side-entrance - fixed/**
+!/src/puppet/
+!/src/puppet/**
+!/src/puppet - fixed/
+!/src/puppet - fixed/**
 
 /test/*/
 !/test/naive-receiver/
@@ -42,3 +46,5 @@ docs/
 !/test/truster/**
 !/test/side-entrance/
 !/test/side-entrance/**
+!/test/puppet/
+!/test/puppet/**

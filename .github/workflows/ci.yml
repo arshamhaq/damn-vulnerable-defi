@@ -52,6 +52,9 @@ jobs:
           src/side-entrance/*.sol
           'src/side-entrance - fixed/'*.sol
           test/side-entrance/*.sol
+          src/puppet/*.sol
+          'src/puppet - fixed/'*.sol
+          test/puppet/*.sol
 
       - name: Build contracts
         run: forge build --sizes
@@ -61,3 +64,4 @@ jobs:
           forge test --match-path 'test/naive-receiver/*.t.sol' -vvv
           forge test --match-path 'test/truster/*.t.sol' -vvv
           forge test --match-path 'test/side-entrance/*.t.sol' -vvv
+          forge test --match-path 'test/puppet/*.t.sol' -vvv
