@@ -89,6 +89,7 @@ The one-transaction requirement makes the approval detail important. The attack 
 │       └── README.md             # Full security audit and solution
 │   └── puppet/
 │       └── README.md             # Full security audit and solution
+├── builds/uniswap/               # Pinned Uniswap V1 fixtures required by Puppet tests
 ├── .github/workflows/ci.yml       # Formatting, build, and test automation
 ├── foundry.toml
 └── remappings.txt

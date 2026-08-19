@@ -2,8 +2,14 @@
 cache/
 out/
 
-# Challenge-specific build fixtures not used by Naive Receiver
+# Challenge-specific build fixtures. Puppet needs these two pinned Uniswap V1
+# deployment artifacts for its original exploit and fixed regression tests.
 /builds/
+!/builds/
+!/builds/uniswap/
+/builds/uniswap/*
+!/builds/uniswap/UniswapV1Exchange.json
+!/builds/uniswap/UniswapV1Factory.json
 
 # Ignores development broadcast logs
 !/broadcast
