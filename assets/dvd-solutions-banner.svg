@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
+  <title id="title">Damn Vulnerable DeFi — five completed security solutions</title>
+  <desc id="description">A dark purple Damn Vulnerable DeFi themed banner listing Naive Receiver, Truster, Side Entrance, Puppet, and Backdoor.</desc>
+
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101119"/>
+      <stop offset="0.58" stop-color="#161322"/>
+      <stop offset="1" stop-color="#0d1018"/>
+    </linearGradient>
+    <linearGradient id="wordmark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d5a5e5"/>
+      <stop offset="0.5" stop-color="#c69ad8"/>
+      <stop offset="1" stop-color="#b88ad0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#b889d0" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="18" fill="url(#background)"/>
+  <rect width="1200" height="360" rx="18" fill="url(#grid)"/>
+  <path d="M0 82H202M998 82H1200" stroke="#c99ad9" stroke-opacity="0.4"/>
+  <path d="M0 84H142M1058 84H1200" stroke="#7a4c9d" stroke-opacity="0.75" stroke-width="2"/>
+  <circle cx="217" cy="82" r="3" fill="#d5a5e5"/>
+  <circle cx="983" cy="82" r="3" fill="#d5a5e5"/>
+
+  <!-- Edit this wordmark text or the challenge labels below when adding solutions. -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" text-anchor="middle">
+    <text x="600" y="70" fill="#6d477f" font-size="16" font-weight="700" letter-spacing="5">SECURITY RESEARCH  /  HARDENED SOLUTIONS</text>
+    <text x="600" y="144" fill="#6f4b86" font-size="54" font-weight="900" letter-spacing="-2">$ DAMN VULNERABLE DEFI</text>
+    <text x="600" y="139" fill="url(#wordmark)" stroke="#e4b8ed" stroke-opacity="0.35" stroke-width="1" font-size="54" font-weight="900" letter-spacing="-2" filter="url(#glow)">$ DAMN VULNERABLE DEFI</text>
+    <text x="600" y="177" fill="#9e80ae" font-size="14" font-weight="700" letter-spacing="4">5 COMPLETED CHALLENGES</text>
+  </g>
+
+  <!-- Challenge labels: duplicate a group and adjust x/y coordinates to add another challenge. -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">
+    <g transform="translate(55 222)">
+      <rect width="200" height="72" rx="8" fill="#1b1727" stroke="#a978c0" stroke-opacity="0.5"/>
+      <text x="18" y="27" fill="#a978c0" font-size="11" letter-spacing="2">01 / FIXED</text>
+      <text x="18" y="52" fill="#e0c1e8">NAIVE RECEIVER</text>
+    </g>
+    <g transform="translate(270 222)">
+      <rect width="200" height="72" rx="8" fill="#1b1727" stroke="#a978c0" stroke-opacity="0.5"/>
+      <text x="18" y="27" fill="#a978c0" font-size="11" letter-spacing="2">02 / FIXED</text>
+      <text x="18" y="52" fill="#e0c1e8">TRUSTER</text>
+    </g>
+    <g transform="translate(485 222)">
+      <rect width="200" height="72" rx="8" fill="#1b1727" stroke="#a978c0" stroke-opacity="0.5"/>
+      <text x="18" y="27" fill="#a978c0" font-size="11" letter-spacing="2">03 / FIXED</text>
+      <text x="18" y="52" fill="#e0c1e8">SIDE ENTRANCE</text>
+    </g>
+    <g transform="translate(700 222)">
+      <rect width="200" height="72" rx="8" fill="#1b1727" stroke="#a978c0" stroke-opacity="0.5"/>
+      <text x="18" y="27" fill="#a978c0" font-size="11" letter-spacing="2">04 / FIXED</text>
+      <text x="18" y="52" fill="#e0c1e8">PUPPET</text>
+    </g>
+    <g transform="translate(915 222)">
+      <rect width="230" height="72" rx="8" fill="#1b1727" stroke="#a978c0" stroke-opacity="0.5"/>
+      <text x="18" y="27" fill="#a978c0" font-size="11" letter-spacing="2">05 / FIXED</text>
+      <text x="18" y="52" fill="#e0c1e8">BACKDOOR</text>
+    </g>
+  </g>
+
+  <path d="M55 317H1145" stroke="#c99ad9" stroke-opacity="0.18"/>
+  <text x="600" y="338" fill="#7c6688" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="3" text-anchor="middle">DAMN VULNERABLE DEFI / FOUNDRY SECURITY NOTES</text>
+</svg>

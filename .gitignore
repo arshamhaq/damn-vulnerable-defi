@@ -44,6 +44,10 @@ docs/
 !/src/puppet/**
 !/src/puppet - fixed/
 !/src/puppet - fixed/**
+!/src/backdoor/
+!/src/backdoor/**
+!/src/backdoor - fixed/
+!/src/backdoor - fixed/**
 
 /test/*/
 !/test/naive-receiver/
@@ -54,3 +58,5 @@ docs/
 !/test/side-entrance/**
 !/test/puppet/
 !/test/puppet/**
+!/test/backdoor/
+!/test/backdoor/**

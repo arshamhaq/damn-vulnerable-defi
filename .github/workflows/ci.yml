@@ -38,6 +38,7 @@ jobs:
           OpenZeppelin/openzeppelin-contracts@acd4ff74de833399287ed6b31b4debf6b2b35527
           Vectorized/solady@77b41d04aa0aa80d6c455d8c9a379ae067ab4c98
           transmissions11/solmate@97bdb2003b70382996a79a406813f76417b1cf90
+          safe-global/safe-smart-account@bf943f80fec5ac647159d26161446ac5d716a294
 
       - name: Check formatting
         run: >-
@@ -55,6 +56,9 @@ jobs:
           src/puppet/*.sol
           'src/puppet - fixed/'*.sol
           test/puppet/*.sol
+          src/backdoor/*.sol
+          'src/backdoor - fixed/'*.sol
+          test/backdoor/*.sol
 
       - name: Build contracts
         run: forge build --sizes
@@ -65,3 +69,4 @@ jobs:
           forge test --match-path 'test/truster/*.t.sol' -vvv
           forge test --match-path 'test/side-entrance/*.t.sol' -vvv
           forge test --match-path 'test/puppet/*.t.sol' -vvv
+          forge test --match-path 'test/backdoor/*.t.sol' -vvv

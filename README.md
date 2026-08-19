@@ -1,10 +1,14 @@
+<p align="center">
+  <img src="assets/dvd-solutions-banner.svg" alt="Damn Vulnerable DeFi — five completed security solutions: Naive Receiver, Truster, Side Entrance, Puppet, and Backdoor" width="100%">
+</p>
+
 # Damn Vulnerable DeFi — Security Research & Solutions
 
 [![Foundry CI](https://github.com/arshamhaq/damn-vulnerable-defi/actions/workflows/ci.yml/badge.svg)](https://github.com/arshamhaq/damn-vulnerable-defi/actions/workflows/ci.yml)
 
 A focused collection of my solutions to [Damn Vulnerable DeFi](https://damnvulnerabledefi.xyz/), implemented and tested with Foundry. Each solved challenge includes the exploit, a security analysis (full audit), a hardened implementation, and regression tests that demonstrate both the vulnerable behavior and the remediation.
 
-This repository currently publishes the **Naive Receiver**, **Truster**, **Side Entrance**, and **Puppet** challenges. Additional challenges will be added as they are completed and documented to the same standard.
+This repository currently publishes the **Naive Receiver**, **Truster**, **Side Entrance**, **Puppet**, and **Backdoor** challenges. Additional challenges will be added as they are completed and documented to the same standard.
 
 > [!IMPORTANT]
 > This repository is for security education. Run the code only in local or otherwise authorized environments.
@@ -19,8 +23,10 @@ solutions/
 │   └── <a href="solutions/truster/README.md">README.md — Full audit and solution</a>
 ├── side-entrance/
 │   └── <a href="solutions/side-entrance/README.md">README.md — Full audit and solution</a>
-└── puppet/
-    └── <a href="solutions/puppet/README.md">README.md — Full audit and solution</a>
+├── puppet/
+│   └── <a href="solutions/puppet/README.md">README.md — Full audit and solution</a>
+└── backdoor/
+    └── <a href="solutions/backdoor/README.md">README.md — Full audit and solution</a>
 </pre>
 
 | Challenge | Vulnerability class | Full write-up |
@@ -29,6 +35,7 @@ solutions/
 | Truster | Arbitrary external call with lender authority | [Open full audit →](solutions/truster/README.md) |
 | Side Entrance | Flash-loan repayment credited as a deposit | [Open full audit →](solutions/side-entrance/README.md) |
 | Puppet | AMM spot-price oracle manipulation | [Open full audit →](solutions/puppet/README.md) |
+| Backdoor | Unsafe Safe setup delegatecall | [Open full audit →](solutions/backdoor/README.md) |
 
 ### Naive Receiver
 
@@ -54,6 +61,12 @@ The Puppet lender prices DVT collateral from the immediate reserve ratio of a th
 
 The one-transaction requirement makes the approval detail important. The attack contract needs authority to move the player's DVT before the price manipulation, but an ordinary `approve` would be a separate transaction. My solution uses an off-chain EIP-2612 permit signature, then consumes it in the attacker constructor before the swap and borrow. The hardened pool instead relies on a trusted, freshness-checked price-oracle interface, so manipulating a spot market cannot change its collateral requirement. See the [complete exploit and audit](solutions/puppet/README.md).
 
+### Backdoor
+
+The Safe registry validates beneficiary ownership, threshold, and fallback handler before awarding each new wallet 10 DVT, but it permits arbitrary `Safe.setup` delegation. A setup helper can therefore run as the new Safe itself and approve the attacker to transfer DVT. The resulting wallet still passes all of the registry's post-setup checks, then its reward is pulled immediately to recovery.
+
+My solution creates and drains all four beneficiary wallets from one attack-contract deployment. The hardened registry decodes the initializer and accepts only the standard configuration: its setup `to` address must be zero and its setup data must be empty. This intentionally disables initialization-time delegation, which the reward flow does not need. See the [complete exploit and audit](solutions/backdoor/README.md).
+
 ## Repository layout
 
 ```text
@@ -66,7 +79,9 @@ The one-transaction requirement makes the approval detail important. The attack 
 │   ├── side-entrance/            # Original vulnerable contract
 │   ├── side-entrance - fixed/    # Hardened implementation
 │   ├── puppet/                   # Original vulnerable contracts and interfaces
-│   └── puppet - fixed/           # Hardened implementation and oracle interface
+│   ├── puppet - fixed/           # Hardened implementation and oracle interface
+│   ├── backdoor/                 # Original vulnerable registry
+│   └── backdoor - fixed/         # Hardened registry
 ├── test/
 │   ├── naive-receiver/
 │   │   ├── NaiveReceiver.t.sol          # Exploit solution
@@ -75,19 +90,24 @@ The one-transaction requirement makes the approval detail important. The attack 
 │   │   ├── Truster.t.sol                # Exploit solution
 │   │   └── TrusterFixed.t.sol           # Remediation regression suite
 │   ├── side-entrance/
-│       ├── SideEntrance.t.sol           # Exploit solution
-│       └── SideEntranceFixed.t.sol      # Remediation regression suite
-│   └── puppet/
-│       ├── Puppet.t.sol                  # One-transaction exploit solution
-│       └── PuppetFixed.t.sol             # Remediation regression suite
+│   │   ├── SideEntrance.t.sol           # Exploit solution
+│   │   └── SideEntranceFixed.t.sol      # Remediation regression suite
+│   ├── puppet/
+│   │   ├── Puppet.t.sol                  # One-transaction exploit solution
+│   │   └── PuppetFixed.t.sol             # Remediation regression suite
+│   └── backdoor/
+│       ├── Backdoor.t.sol                # Exploit solution
+│       └── BackdoorFixed.t.sol           # Remediation regression suite
 ├── solutions/
 │   ├── naive-receiver/
 │   │   └── README.md             # Full security audit and solution
 │   ├── truster/
 │   │   └── README.md             # Full security audit and solution
 │   ├── side-entrance/
-│       └── README.md             # Full security audit and solution
-│   └── puppet/
+│   │   └── README.md             # Full security audit and solution
+│   ├── puppet/
+│   │   └── README.md             # Full security audit and solution
+│   └── backdoor/
 │       └── README.md             # Full security audit and solution
 ├── builds/uniswap/               # Pinned Uniswap V1 fixtures required by Puppet tests
 ├── .github/workflows/ci.yml       # Formatting, build, and test automation
@@ -123,7 +143,8 @@ forge install --no-git \
   foundry-rs/forge-std@3b20d60d14b343ee4f908cb8079495c07f5e8981 \
   OpenZeppelin/openzeppelin-contracts@acd4ff74de833399287ed6b31b4debf6b2b35527 \
   Vectorized/solady@77b41d04aa0aa80d6c455d8c9a379ae067ab4c98 \
-  transmissions11/solmate@97bdb2003b70382996a79a406813f76417b1cf90
+  transmissions11/solmate@97bdb2003b70382996a79a406813f76417b1cf90 \
+  safe-global/safe-smart-account@bf943f80fec5ac647159d26161446ac5d716a294
 ```
 
 Build the project:
@@ -186,6 +207,18 @@ Run the hardened Puppet regression suite:
 
 ```bash
 forge test --match-path 'test/puppet/PuppetFixed.t.sol' -vv
+```
+
+Run the original Backdoor exploit:
+
+```bash
+forge test --match-path 'test/backdoor/Backdoor.t.sol' -vv
+```
+
+Run the hardened Backdoor regression suite:
+
+```bash
+forge test --match-path 'test/backdoor/BackdoorFixed.t.sol' -vv
 ```
 
 For a full execution trace, increase verbosity to `-vvvv`.
